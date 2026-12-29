@@ -401,6 +401,22 @@ static void sys_system_off(bool silent) // TODO: add timeout
 #endif
 	// Disconnect remaining interface pins // TODO: only an improvement during shutdown? causes higher usage in WOM
 	sys_disconnect_interface_pins();
+	// Cut stacked IMU power rails (vcc-gpios / gnd-gpios / clk-gpios) in full System OFF so purple board power LED turns off
+#if DT_NODE_HAS_PROP(ZEPHYR_USER_NODE, clk_gpios)
+	uint32_t clk_gpios_pin = NRF_DT_GPIOS_TO_PSEL(ZEPHYR_USER_NODE, clk_gpios);
+	nrf_gpio_cfg_default(clk_gpios_pin);
+	LOG_INF("Disconnected IMU clock GPIO: %u", clk_gpios_pin);
+#endif
+#if DT_NODE_HAS_PROP(ZEPHYR_USER_NODE, vcc_gpios)
+	uint32_t vcc_gpios_pin = NRF_DT_GPIOS_TO_PSEL(ZEPHYR_USER_NODE, vcc_gpios);
+	nrf_gpio_cfg_default(vcc_gpios_pin);
+	LOG_INF("Disconnected IMU VCC GPIO: %u", vcc_gpios_pin);
+#endif
+#if DT_NODE_HAS_PROP(ZEPHYR_USER_NODE, gnd_gpios)
+	uint32_t gnd_gpios_pin = NRF_DT_GPIOS_TO_PSEL(ZEPHYR_USER_NODE, gnd_gpios);
+	nrf_gpio_cfg_default(gnd_gpios_pin);
+	LOG_INF("Disconnected IMU GND GPIO: %u", gnd_gpios_pin);
+#endif
 	LOG_INF("Powering off nRF");
 	sys_update_battery_tracker(current_battery_pptt, device_plugged);
 //	retained_update();
